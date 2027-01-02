@@ -18,8 +18,11 @@ Accepts `.csv` / `.txt` / `.xlsx` (no 6-file manifest needed). Outputs Nature-co
   - `dual_y` (left + right Y axes)
   - `mapping_2d` (`--format auto|matrix|xyz`, `--origin lower|upper`)
   - `mapping_3d` (`--style3d surface|waterfall`, `--view elev,azim`)
+  - `box_plot` (one box per group: median, IQR, 1.5 IQR whiskers + raw points; wide table = one column per group, or long table with `--group-col G --ycols V`; `--show-mean`, `--hide-points`)
+  - `bar_plot` (first column = categories, other columns = series -> grouped bars, `--yerr-cols`, `--stacked`; or `--bar-stat mean_sd|mean_sem` = bar of each replicate column + error bar + raw points)
+  - Line chart over text categories: `xy_plot` auto-detects a text X column (or `--category-x`) -> equal spacing, names as ticks; labels never shrink (flat -> 2 lines -> wrapped -> vertical)
 - **PSC / PD Presets (`--preset`):**
-  `jv`, `iv_dark_light`, `it_on_off`, `light_intensity`, `stability`, `eqe_jsc`, `pd_resp_dstar`, `uvvis_pl`
+  `jv`, `iv_dark_light`, `it_on_off`, `light_intensity`, `stability`, `eqe_jsc`, `pd_resp_dstar`, `uvvis_pl`, `pce_box`, `pce_bar`
 
 ```sh
 python make_template.py --inspect data.csv
@@ -28,6 +31,11 @@ python make_template.py --template xy_plot --mode line_marker --input data.csv -
 python make_template.py --preset eqe_jsc --input eqe.csv --out out/eqe.tiff --xlim 300,850 --ylim 0,100 --y2lim 0,26
 python make_template.py --template mapping_2d --input map.csv --out out/map.tiff --cbar-label "PLQY (%)" --clim 0,25 --cmap viridis
 python make_template.py --template mapping_3d --style3d waterfall --input spectra.csv --out out/wf.tiff --ylabel "Time (s)"
+python make_template.py --preset pce_box --input pce.csv --out out/pce_box.tiff --show-mean
+python make_template.py --template box_plot --group-col Group --ycols "PCE (%)" --input pce_long.csv --out out/box.tiff
+python make_template.py --preset pce_bar --input pce.csv --out out/pce_bar.tiff
+python make_template.py --template bar_plot --input scan.csv --ycols Forward,Reverse --yerr-cols "Forward SD,Reverse SD" --out out/bar.tiff
+python make_template.py --template xy_plot --mode line_marker --input additive.csv --out out/line.tiff
 python make_template.py --spec figures_spec.json --out out_dir
 ```
 

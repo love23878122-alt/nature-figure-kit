@@ -5,7 +5,7 @@ This document is bilingual, section by section: Traditional Chinese (zh-TW) firs
 
 ## Interactive Dashboard & Reusable PSC/PD Templates / 互動儀表板與通用模板
 
-除了原本的 10 張固定圖表外，新增 **`make_template.py`** 與獨立視窗工作台 **`make_dashboard.py`**（支援 `.csv` / `.txt` / `.xlsx`，涵蓋 `xy_plot`、`dual_y`、`mapping_2d`、`mapping_3d` 與 8 個鈣鈦礦 PSC/PD Preset，內建 37 組色票預覽、亮圓球標記 `--marker-style sphere`、右側即時進度追蹤與預覽）：
+除了原本的 10 張固定圖表外，新增 **`make_template.py`** 與獨立視窗工作台 **`make_dashboard.py`**（支援 `.csv` / `.txt` / `.xlsx`，涵蓋 `xy_plot`（含類別 X 折線圖）、`dual_y`、`mapping_2d`、`mapping_3d`、`box_plot`（箱形圖）、`bar_plot`（長條圖）與 10 個鈣鈦礦 PSC/PD Preset，內建 37 組色票預覽、亮圓球標記 `--marker-style sphere`、右側即時進度追蹤與預覽）：
 
 ```sh
 python make_dashboard.py --input data.csv
@@ -13,6 +13,25 @@ python make_template.py --preset jv --mode line_marker --marker-style sphere --i
 ```
 
 ![Interactive Plotting Dashboard](docs/dashboard_preview.png)
+
+### Box, bar and line charts / 箱形圖、長條圖與折線圖
+
+- **箱形圖 `box_plot`**：每組一個箱（中位數、四分位距、1.5 IQR 鬚線），原始數據點疊在上面。寬表格每欄一組（各組數量可不同，空格即可）；長表格用 `--group-col 組別欄 --ycols 數值欄`。`--show-mean` 標出平均值，`--hide-points` 不畫點。
+- **長條圖 `bar_plot`**：第一欄是類別、其他欄是系列，畫成分組長條，可加 `--yerr-cols` 誤差棒或 `--stacked` 堆疊。`--bar-stat mean_sd`（或 `mean_sem`）則把每欄當成重複量測：長條 = 平均值、誤差棒 = SD（或 SEM），並疊上原始點。
+- **折線圖**：`xy_plot` 的 X 欄若是文字（樣品名、條件），會自動改成等距類別軸。類別名稱一律維持 10 pt，放不下時依序改成兩行、逐字換行、直式，不縮小字；仍放不下時請用 `--double-column`。
+- Preset：`pce_box`（PCE 箱形圖）、`pce_bar`（PCE 平均 ± SD 長條圖）。
+
+- **`box_plot`**: one box per group (median, IQR, 1.5 IQR whiskers) with every raw point on top. Wide table = one column per group (unequal n is fine); long table = `--group-col G --ycols V`. `--show-mean`, `--hide-points`.
+- **`bar_plot`**: first column = categories, other columns = series (grouped bars), optional `--yerr-cols` or `--stacked`. `--bar-stat mean_sd|mean_sem` treats each column as replicates: bar = mean, error bar = SD/SEM, raw points overlaid.
+- **Line chart**: `xy_plot` switches to an evenly spaced category axis when the X column holds text. Category labels stay at 10 pt (flat -> two lines -> wrapped -> vertical), never shrunk.
+- Presets: `pce_box`, `pce_bar`.
+
+```sh
+python make_template.py --preset pce_box --input pce.csv --out out/pce_box.tiff --show-mean
+python make_template.py --preset pce_bar --input pce.csv --out out/pce_bar.tiff
+python make_template.py --template bar_plot --input scan.csv --ycols Forward,Reverse --yerr-cols "Forward SD,Reverse SD" --ylabel "PCE (%)" --out out/bar.tiff
+python make_template.py --template xy_plot --mode line_marker --input additive.csv --out out/line.tiff
+```
 
 ### Color Palettes / 內建 37 組色票預覽
 
@@ -196,7 +215,7 @@ python text_fit_composite_labels.py --out OUT   # panel labels: overlap/clipping
 
 | 檔案 / File | 用途 / Role |
 |---|---|
-| `make_template.py`, `make_dashboard.py`, `dashboard_ui.html` | 通用 PSC/PD 模板引擎（`xy_plot`、`dual_y`、`mapping_2d`、`mapping_3d`）與獨立視窗儀表板 / Reusable PSC/PD template engine & standalone dashboard app |
+| `make_template.py`, `make_dashboard.py`, `dashboard_ui.html` | 通用 PSC/PD 模板引擎（`xy_plot`、`dual_y`、`mapping_2d`、`mapping_3d`、`box_plot`、`bar_plot`）與獨立視窗儀表板 / Reusable PSC/PD template engine & standalone dashboard app |
 | `demo/test_templates.py`, `demo/template_data/` | 通用模板自我測試與示範數據 / Self-test & synthetic PSC/PD data for `make_template.py` |
 | `docs/dashboard_preview.png` | 科研繪圖工作台實際操作預覽圖 / Interactive dashboard preview screenshot |
 | `make_figures.py`, `make_composite.py`, `figmenu.py`, `run_composites.py`, `text_fit.py`, `text_fit_composite_labels.py`, `verify_figures.py` | CLI 進入點 / CLI entry points |

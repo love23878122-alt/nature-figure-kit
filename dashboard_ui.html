@@ -261,6 +261,13 @@
               <option value="tpl:mapping_2d">2D Mapping 熱圖</option>
               <option value="tpl:mapping_3d:surface">3D Mapping (Surface)</option>
               <option value="tpl:mapping_3d:waterfall">3D Mapping (Waterfall)</option>
+              <option value="preset:pce_box">PSC: PCE 統計箱形圖 (box)</option>
+              <option value="preset:pce_bar">PSC: PCE 平均 ± SD 長條圖</option>
+              <option value="tpl:box_plot">通用箱形圖 (box_plot，每欄一組)</option>
+              <option value="tpl:bar_plot">通用長條圖 (bar_plot，第一欄=類別)</option>
+              <option value="tpl:bar_plot:stacked">堆疊長條圖 (stacked)</option>
+              <option value="tpl:bar_plot:mean_sd">長條圖：每欄平均 ± SD + 原始點</option>
+              <option value="tpl:bar_plot:mean_sem">長條圖：每欄平均 ± SEM + 原始點</option>
             </select>
           </label>
           <label class="field">
@@ -587,6 +594,7 @@
       } else if (f.suggested_template) {
         $("tplPreset").value = "tpl:" + f.suggested_template;
       }
+      applyGroupDefaults();
     }
 
     function renderYChips() {
@@ -625,7 +633,22 @@
       if (p.hline !== undefined) $("hline").value = p.hline;
       if (p.vline !== undefined) $("vline").value = p.vline;
     }
+    // box_plot / bar mean±SD: every numeric column is one replicate group (no X column).
+    // (list lives inside the function: applyFileInfo() runs during init, before this line)
+    function isGroupTemplate(v) {
+      return ["tpl:box_plot", "preset:pce_box", "preset:pce_bar",
+              "tpl:bar_plot:mean_sd", "tpl:bar_plot:mean_sem"].includes(v);
+    }
+    function applyGroupDefaults() {
+      if (!currentFile || !isGroupTemplate($("tplPreset").value)) return;
+      selectedYCols = currentFile.columns.filter(c => c.min !== null).map(c => c.name);
+      $("legendLabels").value = selectedYCols.join(",");
+      $("xlabel").value = "";
+      $("xlim").value = "";
+      renderYChips();
+    }
     $("tplPreset").addEventListener("change", applyPresetDefaults);
+    $("tplPreset").addEventListener("change", applyGroupDefaults);
 
     $("fileUpload").addEventListener("change", async e => {
       const file = e.target.files[0];
@@ -808,8 +831,11 @@
         if (tv[0] === "preset") payload.preset = tv[1];
         else {
           payload.template = tv[1];
-          if (tv[2]) payload.style3d = tv[2];
+          if (tv[2] && tv[1] === "mapping_3d") payload.style3d = tv[2];
+          if (tv[2] && tv[1] === "bar_plot") payload.bar_stat = tv[2];
+          if (tv[2] === "stacked") { payload.bar_stat = "none"; payload.stacked = true; }
         }
+        if (isGroupTemplate(tv.join(":"))) delete payload.xcol;
         if (payload.template === "mapping_2d" || payload.template === "mapping_3d") {
           payload.cbar_label = $("y2label").value.trim();
         } else {

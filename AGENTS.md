@@ -4,7 +4,7 @@ Read `SKILL.md` first — it has the concise CLI commands and workflow rules. Fu
 
 - **Setup:** `pip install -r requirements.txt` (Arial Bold must be installed for Matplotlib).
 - **Primary entry points for new data:**
-  - `make_template.py` — 4 reusable templates (`xy_plot`, `dual_y`, `mapping_2d`, `mapping_3d`) + 8 PSC/PD presets, `--inspect`, `--marker-style sphere`, `--colors`, `--palette`, `--xlim`/`--ylim`/`--y2lim`/`--clim`, `--legend-labels`.
+  - `make_template.py` — 6 reusable templates (`xy_plot` incl. category-X line charts, `dual_y`, `mapping_2d`, `mapping_3d`, `box_plot`, `bar_plot`) + 10 PSC/PD presets, `--inspect`, `--marker-style sphere`, `--colors`, `--palette`, `--xlim`/`--ylim`/`--y2lim`/`--clim`, `--legend-labels`.
   - `make_dashboard.py` + `dashboard_ui.html` — standalone `--app` GUI window with 37 palettes, one-click render, and live right-panel progress tracking.
 - **Core rules (non-negotiable):**
   - Input data directories are read-only; never smooth, fit, re-normalize, or drop observations.
