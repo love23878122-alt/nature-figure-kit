@@ -120,7 +120,7 @@ def _run_render_job(job_id: str, payload: dict[str, Any], out_dir: Path, font: p
         for k in ("template", "preset", "mode", "marker_style", "style3d", "format", "sheet",
                   "xcol", "ycols", "y2cols", "yerr_cols", "xlabel", "ylabel", "y2label",
                   "zlabel", "cbar_label", "xscale", "yscale", "y2scale", "cmap", "origin",
-                  "colors", "legend_labels"):
+                  "colors", "legend_labels", "bar_stat", "group_col"):
             v = payload.get(k)
             if v not in (None, "", []):
                 cfg[k] = v
@@ -134,7 +134,7 @@ def _run_render_job(job_id: str, payload: dict[str, Any], out_dir: Path, font: p
                 cfg[k] = float(v)
         if payload.get("markevery") not in (None, "", 0, "0"):
             cfg["markevery"] = int(payload["markevery"])
-        for k in ("invert_x", "invert_y", "show_legend"):
+        for k in ("invert_x", "invert_y", "show_legend", "stacked", "hide_points", "show_mean", "category_x"):
             if payload.get(k):
                 cfg[k] = True
 

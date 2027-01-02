@@ -63,6 +63,26 @@ def make_synthetic_inputs(d: Path):
     pd.DataFrame({"Time (h)": t_h, "Control": np.clip(pce_ctrl, 0, 1.02),
                   "Target": np.clip(pce_mod, 0, 1.02)}).to_csv(d / "stability.csv", index=False)
 
+    # 7. PCE statistics, wide table (one column per group, unequal n -> blank cells)
+    pce = {"Control": np.round(rng.normal(21.2, 0.7, 20), 2),
+           "0.5 mg": np.round(rng.normal(22.4, 0.5, 18), 2),
+           "1.0 mg": np.round(rng.normal(23.1, 0.4, 16), 2)}
+    pd.DataFrame({k: pd.Series(v) for k, v in pce.items()}).to_csv(d / "pce_box.csv", index=False)
+
+    # 8. Same statistics as a long table (Group, PCE)
+    rows = [(k, float(x)) for k, v in pce.items() for x in v]
+    pd.DataFrame(rows, columns=["Group", "PCE (%)"]).to_csv(d / "pce_long.csv", index=False)
+
+    # 9. Category table for grouped bars with SD columns (forward / reverse scan)
+    pd.DataFrame({"Sample": ["Control", "MeO-2PACz", "Me-4PACz"],
+                  "Forward": [20.1, 22.0, 22.8], "Reverse": [21.3, 22.6, 23.4],
+                  "Forward SD": [0.6, 0.4, 0.3], "Reverse SD": [0.5, 0.4, 0.3]}).to_csv(
+        d / "bar_scan.csv", index=False)
+
+    # 10. Line chart over text categories (additive concentration series)
+    pd.DataFrame({"Additive": ["None", "0.25 mg mL-1", "0.5 mg mL-1", "1.0 mg mL-1", "2.0 mg mL-1"],
+                  "PCE (%)": [21.0, 22.1, 23.0, 22.6, 21.4]}).to_csv(d / "category_line.csv", index=False)
+
 
 def run_cmd(args: list[str]):
     res = subprocess.run([PY, str(HERE / "make_template.py"), *args], capture_output=True, text=True)
@@ -112,6 +132,21 @@ def main():
         (["--preset", "stability", "--input", str(data_dir / "stability.csv"),
           "--out", str(out_dir / "t07_stability.tiff"), "--palette", "nature-4c-1",
           "--ylim", "0.3,1.08"], 89.0),
+        (["--preset", "pce_box", "--input", str(data_dir / "pce_box.csv"),
+          "--out", str(out_dir / "t08_pce_box.tiff"), "--palette", "nature-3c-4", "--show-mean"], 89.0),
+        (["--template", "box_plot", "--group-col", "Group", "--ycols", "PCE (%)",
+          "--input", str(data_dir / "pce_long.csv"), "--out", str(out_dir / "t09_box_long.tiff"),
+          "--ylabel", "PCE (%)"], 89.0),
+        (["--preset", "pce_bar", "--input", str(data_dir / "pce_box.csv"),
+          "--out", str(out_dir / "t10_pce_bar_mean_sd.tiff"), "--palette", "nature-3c-4"], 89.0),
+        (["--template", "bar_plot", "--input", str(data_dir / "bar_scan.csv"),
+          "--ycols", "Forward,Reverse", "--yerr-cols", "Forward SD,Reverse SD",
+          "--ylabel", "PCE (%)", "--out", str(out_dir / "t11_bar_grouped.tiff")], 89.0),
+        (["--template", "bar_plot", "--input", str(data_dir / "bar_scan.csv"),
+          "--ycols", "Forward,Reverse", "--stacked", "--ylabel", "PCE (%)",
+          "--out", str(out_dir / "t12_bar_stacked.tiff"), "--double-column"], 183.0),
+        (["--template", "xy_plot", "--mode", "line_marker", "--marker-style", "sphere",
+          "--input", str(data_dir / "category_line.csv"), "--out", str(out_dir / "t13_category_line.tiff")], 89.0),
     ]
     for args, w_mm in cases:
         run_cmd(args)
